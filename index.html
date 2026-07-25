@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수케치북 - 직관적 수 감각 학습</title>
+  <style>
+    /* CSS Reset & Font Setup */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #F9F7F1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      overflow-x: hidden;
+      color: #4A4A4A;
+      position: relative;
+    }
+
+    /* Ambient Background Glows */
+    .bg-glow-1 {
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 320px;
+      height: 320px;
+      background: #FAB005;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-glow-2 {
+      position: absolute;
+      bottom: -60px;
+      left: -60px;
+      width: 380px;
+      height: 380px;
+      background: #22B8CF;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Outer Wrapper & Canvas Frame */
+    .app-container {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Header Bar */
+    .top-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 0 8px;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: #4A4A4A;
+      letter-spacing: -0.8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-title .highlight {
+      color: #FF6B6B;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      color: #A0AEC0;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #E0DBCF;
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4A4A4A;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: all 0.18s ease;
+    }
+
+    .btn-icon:hover {
+      background: #FFFFFF;
+      border-color: #CBD5E1;
+      transform: translateY(-1px);
+    }
+
+    .btn-icon:active {
+      transform: translateY(1px);
+    }
+
+    .score-badge {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #E0DBCF;
+      color: #4A4A4A;
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .score-badge .score-label {
+      color: #94A3B8;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* 3D Sketchbook Container */
+    .sketchbook-frame {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 36px;
+      box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.06),
+        0 2px 6px rgba(0, 0, 0, 0.02);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 4px solid #FFFFFF;
+    }
+
+    /* Top Spiral Ring Binder Graphic */
+    .spiral-binder {
+      width: 100%;
+      height: 32px;
+      background: #F4F1EA;
+      border-bottom: 1px solid #E2DDD3;
+      display: flex;
+      justify-content: space-evenly;
+      align-items: center;
+      padding: 0 20px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .spiral-hole {
+      width: 12px;
+      height: 12px;
+      background: #D1CEBF;
+      border-radius: 50%;
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.25);
+      position: relative;
+    }
+
+    .spiral-hole::after {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 2px;
+      width: 8px;
+      height: 18px;
+      border-radius: 4px;
+      background: linear-gradient(140deg, #E2DDD3, #B8B3A4);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    }
+
+    /* Main Sketchbook Paper Area */
+    .sketchbook-paper {
+      width: 100%;
+      min-height: 520px;
+      background-color: #FFFFFF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      cursor: pointer;
+    }
+
+    /* State 1: Start / Difficulty Selection Menu */
+    .menu-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+      animation: fadeIn 0.3s ease-out;
+      z-index: 2;
+    }
+
+    .menu-badge {
+      background: #FFF5F5;
+      border: 1px solid #FFE3E3;
+      color: #FF6B6B;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      padding: 6px 18px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .menu-title {
+      font-size: 42px;
+      font-weight: 900;
+      color: #2D3748;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+
+    .menu-subtitle {
+      font-size: 17px;
+      color: #718096;
+      margin-bottom: 36px;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      margin-bottom: 32px;
+    }
+
+    .diff-card {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 28px 16px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.03);
+    }
+
+    .diff-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 32px rgba(0,0,0,0.06);
+    }
+
+    .diff-card.easy { border-color: #86EFAC; }
+    .diff-card.easy:hover { background: #F0FDF4; border-color: #22C55E; }
+    .diff-card.easy .diff-number { color: #16A34A; }
+
+    .diff-card.medium { border-color: #93C5FD; }
+    .diff-card.medium:hover { background: #EFF6FF; border-color: #3B82F6; }
+    .diff-card.medium .diff-number { color: #2563EB; }
+
+    .diff-card.hard { border-color: #C084FC; }
+    .diff-card.hard:hover { background: #FAF5FF; border-color: #A855F7; }
+    .diff-card.hard .diff-number { color: #9333EA; }
+
+    .diff-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      color: #64748B;
+      letter-spacing: 0.5px;
+    }
+
+    .diff-number {
+      font-size: 34px;
+      font-weight: 900;
+    }
+
+    .diff-desc {
+      font-size: 13px;
+      color: #64748B;
+      font-weight: 600;
+      word-break: keep-all;
+    }
+
+    .tip-box {
+      background: #FDFBF7;
+      border: 1.5px dashed #E0DBCF;
+      border-radius: 18px;
+      padding: 14px 22px;
+      font-size: 14px;
+      color: #64748B;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    /* Flash Timer Top Bar */
+    .timer-bar-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: #F1F5F9;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF6B6B, #FAB005);
+      width: 100%;
+      transition: width 1s linear;
+    }
+
+    /* Canvas Play Area for Shapes */
+    .shapes-stage {
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Group Container on Canvas */
+    .shape-group {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 18px 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .group-revealed {
+      border-color: #339AF0;
+      background: #FFFFFF;
+      box-shadow: 0 12px 32px rgba(51, 154, 240, 0.12);
+    }
+
+    /* Item Subitizing Grid Layouts inside Group */
+    .group-grid-1 { display: flex; justify-content: center; align-items: center; }
+    .group-grid-2 { display: flex; gap: 14px; justify-content: center; align-items: center; }
+    
+    .group-grid-3 { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .group-grid-3 .row-top { display: flex; justify-content: center; }
+    .group-grid-3 .row-bot { display: flex; gap: 14px; }
+
+    .group-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    .group-grid-5 { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .group-grid-5 .row-top { display: flex; gap: 18px; }
+    .group-grid-5 .row-mid { display: flex; justify-content: center; }
+    .group-grid-5 .row-bot { display: flex; gap: 18px; }
+
+    /* SVG Shapes & Non-distorting aspect ratios */
+    .shape-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      aspect-ratio: 1 / 1;
+      transition: transform 0.15s ease;
+    }
+
+    .shape-item svg {
+      display: block;
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+    }
+
+    .shape-item:hover {
+      transform: scale(1.08);
+    }
+
+    /* Question Screen Overlay */
+    .question-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      text-align: center;
+      animation: popIn 0.25s ease-out;
+      z-index: 5;
+    }
+
+    .question-card {
+      background: #FFFFFF;
+      border: 3px solid #339AF0;
+      border-radius: 28px;
+      padding: 36px 52px;
+      box-shadow: 0 16px 40px rgba(51, 154, 240, 0.14);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .question-text {
+      font-size: 40px;
+      font-weight: 900;
+      color: #2D3748;
+      margin-bottom: 6px;
+      word-break: keep-all;
+      white-space: nowrap;
+    }
+
+    .click-prompt {
+      font-size: 16px;
+      font-weight: 700;
+      color: #339AF0;
+      background: #F0F8FF;
+      border: 1.5px solid #BAE6FD;
+      padding: 10px 24px;
+      border-radius: 30px;
+      animation: pulseGlow 1.5s infinite alternate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Reveal Screen Bottom Answer Panel */
+    .reveal-bottom-panel {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border: 3px solid #FF6B6B;
+      border-radius: 30px;
+      padding: 10px 48px;
+      box-shadow: 0 14px 36px rgba(255, 107, 107, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: slideUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 10;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .reveal-total-number {
+      font-size: 76px;
+      font-weight: 900;
+      color: #FF6B6B;
+      line-height: 1;
+      margin: 0;
+      letter-spacing: -1px;
+    }
+
+    /* Global Bottom Footer Navigation */
+    .footer-nav-bar {
+      width: 100%;
+      max-width: 960px;
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      z-index: 10;
+    }
+
+    .footer-hint-text {
+      display: flex;
+      align-items: center;
+      color: #94A3B8;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .btn-home {
+      background: #4A4A4A;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 26px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      transition: all 0.2s ease;
+    }
+
+    .btn-home:hover {
+      background: #2D3748;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.18);
+    }
+
+    .btn-home:active {
+      transform: translateY(1px);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(1); box-shadow: 0 0 0 rgba(51, 154, 240, 0); }
+      to { transform: scale(1.03); box-shadow: 0 0 16px rgba(51, 154, 240, 0.25); }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      .difficulty-grid {
+        grid-template-columns: 1fr;
+      }
+      .sketchbook-paper {
+        min-height: 440px;
+        padding: 18px;
+      }
+      .menu-title {
+        font-size: 32px;
+      }
+      .question-text {
+        font-size: 30px;
+      }
+      .reveal-total-number {
+        font-size: 56px;
+      }
+      .footer-nav-bar {
+        flex-direction: column;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Decorative Background Glows -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <div class="top-header">
+      <div class="brand-title-wrap" id="brandTitle">
+        <div class="brand-title">
+          <span class="highlight">수</span>케치북
+        </div>
+        <div class="brand-subtitle">Subitizing Trainer</div>
+      </div>
+
+      <div class="header-controls">
+        <div class="score-badge" id="scoreBadge" style="display: none;">
+          <span class="score-label">문제</span>
+          <span id="problemCountNum">0</span>회
+        </div>
+        <button class="btn-icon" id="soundToggleBtn">
+          <span id="soundIcon">🔊</span> <span id="soundText">소리 켬</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3D Sketchbook Frame -->
+    <div class="sketchbook-frame">
+      <!-- Spiral Ring Binder Top Graphic -->
+      <div class="spiral-binder">
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+        <div class="spiral-hole"></div>
+      </div>
+
+      <!-- Flash Phase Timer Progress Bar -->
+      <div class="timer-bar-container" id="timerBarContainer" style="display: none;">
+        <div class="timer-bar-fill" id="timerBarFill"></div>
+      </div>
+
+      <!-- Main Sketchbook Paper Area -->
+      <div class="sketchbook-paper" id="sketchbookPaper">
+        
+        <!-- State 1: MENU -->
+        <div class="menu-screen" id="menuScreen">
+          <div class="menu-badge">✏️ 1학년 수 감각 (Subitizing) 학습</div>
+          <h1 class="menu-title">어떤 수가 보일까요?</h1>
+          <p class="menu-subtitle">
+            1초 동안 나타나는 그림 묶음을 눈으로 빠르게 확인해보세요!<br>
+            하나씩 세지 않고 묶어서 직관적으로 세는 직관적 수 감각 연습입니다.
+          </p>
+
+          <div class="difficulty-grid">
+            <div class="diff-card easy" id="btnDiffEasy">
+              <span class="diff-tag">초급</span>
+              <span class="diff-number">1 ~ 5</span>
+              <span class="diff-desc">5 이하의 수<br>(1~2개 묶음)</span>
+            </div>
+
+            <div class="diff-card medium" id="btnDiffMedium">
+              <span class="diff-tag">중급</span>
+              <span class="diff-number">1 ~ 10</span>
+              <span class="diff-desc">10 이하의 수<br>(2~3개 묶음)</span>
+            </div>
+
+            <div class="diff-card hard" id="btnDiffHard">
+              <span class="diff-tag">고급</span>
+              <span class="diff-number">1 ~ 15</span>
+              <span class="diff-desc">15 이하의 수<br>(3~5개 묶음)</span>
+            </div>
+          </div>
+
+          <div class="tip-box">
+            <span style="font-size: 20px;">💡</span>
+            <span><b>선생님/학생 팁:</b> 화면 어디든 클릭하거나 [스페이스바]를 누르면 빠르게 정답 확인 및 다음 문제 진행이 가능합니다.</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Game Stage Area (FLASH, QUESTION, REVEAL) -->
+        <div class="shapes-stage" id="shapesStage" style="display: none;"></div>
+
+      </div>
+    </div>
+
+    <!-- Global Navigation Footer Bar -->
+    <div class="footer-nav-bar">
+      <div class="footer-hint-text">
+        <span>화면을 클릭하거나 스페이스바를 눌러 확인</span>
+      </div>
+
+      <button class="btn-home" id="btnHome" style="display: none;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>홈 (난이도 선택)</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Application Logic JavaScript -->
+  <script>
+    // State Management Variables
+    let currentMode = null; // '1-5', '1-10', '1-15'
+    let currentState = 'MENU'; // 'MENU' | 'FLASH' | 'QUESTION' | 'REVEAL'
+    let flashTimer = null;
+    let currentProblem = null; // { N, groups, formula }
+    let soundEnabled = true;
+    let problemCount = 0;
+
+    // Web Audio API Context
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playFlashSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15); // A5
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      } catch(e) {}
+    }
+
+    function playRevealSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      try {
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.22);
+        });
+      } catch(e) {}
+    }
+
+    // Mathematical Group Decomposition Generator
+    // Rules: Total N. Break down into k groups (k <= 5).
+    // Group size S: 2 <= S <= 5. Exception: If N = 1, single group of 1 allowed.
+    // Otherwise no size 1 allowed.
+    function getValidPartitions(N) {
+      if (N === 1) return [[1]];
+
+      const results = [];
+      function search(remaining, maxVal, current) {
+        if (remaining === 0) {
+          if (current.length <= 5) {
+            results.push([...current]);
+          }
+          return;
+        }
+        if (current.length >= 5) return;
+
+        for (let val = Math.min(remaining, maxVal, 5); val >= 2; val--) {
+          current.push(val);
+          search(remaining - val, val, current);
+          current.pop();
+        }
+      }
+
+      search(N, 5, []);
+      return results;
+    }
+
+    // Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Problem Generator
+    function generateProblem(mode) {
+      let maxN = 5;
+      if (mode === '1-10') maxN = 10;
+      if (mode === '1-15') maxN = 15;
+
+      const N = Math.floor(Math.random() * maxN) + 1;
+      const validPartitions = getValidPartitions(N);
+      
+      // Select random partition
+      const selectedPartition = validPartitions[Math.floor(Math.random() * validPartitions.length)];
+      const shuffledPartition = shuffleArray(selectedPartition);
+
+      // Clean Minimalist Palette Shapes & Colors
+      const shapesList = shuffleArray(['dot', 'star', 'triangle', 'square', 'heart']);
+      const colorsList = shuffleArray(['#FF6B6B', '#339AF0', '#10B981', '#FAB005', '#9333EA']);
+
+      // CRITICAL RULE: Groups with the SAME item count MUST share the exact SAME shape & color
+      const uniqueSizes = [...new Set(shuffledPartition)];
+      const sizeToStyleMap = {};
+
+      uniqueSizes.forEach((size, idx) => {
+        sizeToStyleMap[size] = {
+          shape: shapesList[idx % shapesList.length],
+          color: colorsList[idx % colorsList.length]
+        };
+      });
+
+      const groups = shuffledPartition.map((size, index) => {
+        const style = sizeToStyleMap[size];
+        return {
+          id: index,
+          size: size,
+          shape: style.shape,
+          color: style.color
+        };
+      });
+
+      const formula = shuffledPartition.join(' + ') + ' = ' + N;
+
+      return {
+        N,
+        groups,
+        formula
+      };
+    }
+
+    // SVG Shape Generator
+    function renderSvgItem(shape, color, size = 38) {
+      const half = size / 2;
+      let pathSvg = '';
+
+      if (shape === 'dot') {
+        pathSvg = `<circle cx="${half}" cy="${half}" r="${half * 0.82}" fill="${color}" />`;
+      } else if (shape === 'star') {
+        pathSvg = `<polygon points="
+          ${half},${half * 0.1}
+          ${half * 1.25},${half * 0.7}
+          ${half * 1.9},${half * 0.7}
+          ${half * 1.4},${half * 1.15}
+          ${half * 1.6},${half * 1.8}
+          ${half},${half * 1.35}
+          ${half * 0.4},${half * 1.8}
+          ${half * 0.6},${half * 1.15}
+          ${half * 0.1},${half * 0.7}
+          ${half * 0.75},${half * 0.7}" fill="${color}" />`;
+      } else if (shape === 'triangle') {
+        pathSvg = `<polygon points="${half},${half * 0.12} ${size - half * 0.12},${size - half * 0.12} ${half * 0.12},${size - half * 0.12}" fill="${color}" />`;
+      } else if (shape === 'square') {
+        const pad = half * 0.18;
+        pathSvg = `<rect x="${pad}" y="${pad}" width="${size - pad * 2}" height="${size - pad * 2}" rx="${half * 0.28}" fill="${color}" />`;
+      } else if (shape === 'heart') {
+        pathSvg = `<path d="M ${half} ${size * 0.88} 
+          C ${size * 0.15} ${size * 0.6}, ${size * 0.05} ${size * 0.35}, ${size * 0.25} ${size * 0.15} 
+          C ${size * 0.4} ${size * 0.02}, ${half} ${size * 0.22}, ${half} ${size * 0.22} 
+          C ${half} ${size * 0.22}, ${size * 0.6} ${size * 0.02}, ${size * 0.75} ${size * 0.15} 
+          C ${size * 0.95} ${size * 0.35}, ${size * 0.85} ${size * 0.6}, ${half} ${size * 0.88} Z" fill="${color}" />`;
+      }
+
+      return `<div class="shape-item"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="filter: drop-shadow(0px 3px 5px rgba(0,0,0,0.08));">${pathSvg}</svg></div>`;
+    }
+
+    // Render Group Items HTML based on size (subitizing spatial patterns)
+    function renderGroupItemsHtml(shape, color, size) {
+      let itemsHtml = '';
+      
+      if (size === 1) {
+        itemsHtml = `<div class="group-grid-1">${renderSvgItem(shape, color)}</div>`;
+      } else if (size === 2) {
+        itemsHtml = `<div class="group-grid-2">${renderSvgItem(shape, color)}${renderSvgItem(shape, color)}</div>`;
+      } else if (size === 3) {
+        itemsHtml = `
+          <div class="group-grid-3">
+            <div class="row-top">${renderSvgItem(shape, color)}</div>
+            <div class="row-bot">${renderSvgItem(shape, color)}${renderSvgItem(shape, color)}</div>
+          </div>
+        `;
+      } else if (size === 4) {
+        itemsHtml = `
+          <div class="group-grid-4">
+            ${renderSvgItem(shape, color)}${renderSvgItem(shape, color)}
+            ${renderSvgItem(shape, color)}${renderSvgItem(shape, color)}
+          </div>
+        `;
+      } else if (size === 5) {
+        itemsHtml = `
+          <div class="group-grid-5">
+            <div class="row-top">${renderSvgItem(shape, color)}${renderSvgItem(shape, color)}</div>
+            <div class="row-mid">${renderSvgItem(shape, color)}</div>
+            <div class="row-bot">${renderSvgItem(shape, color)}${renderSvgItem(shape, color)}</div>
+          </div>
+        `;
+      }
+
+      return itemsHtml;
+    }
+
+    // Anchor Positions for k groups on Canvas (Positioned in upper stage area to avoid bottom panel overlap)
+    function getGroupAnchorPositions(k) {
+      if (k === 1) return [{ x: 50, y: 35 }];
+      if (k === 2) return [{ x: 30, y: 35 }, { x: 70, y: 35 }];
+      if (k === 3) return [{ x: 50, y: 20 }, { x: 26, y: 48 }, { x: 74, y: 48 }];
+      if (k === 4) return [{ x: 26, y: 20 }, { x: 74, y: 20 }, { x: 26, y: 48 }, { x: 74, y: 48 }];
+      if (k === 5) return [{ x: 50, y: 34 }, { x: 20, y: 18 }, { x: 80, y: 18 }, { x: 20, y: 52 }, { x: 80, y: 52 }];
+      return [];
+    }
+
+    // UI State Rendering
+    function updateUI() {
+      const menuScreen = document.getElementById('menuScreen');
+      const shapesStage = document.getElementById('shapesStage');
+      const timerBarContainer = document.getElementById('timerBarContainer');
+      const timerBarFill = document.getElementById('timerBarFill');
+      const btnHome = document.getElementById('btnHome');
+      const scoreBadge = document.getElementById('scoreBadge');
+      const problemCountNum = document.getElementById('problemCountNum');
+
+      problemCountNum.textContent = problemCount;
+
+      if (currentState === 'MENU') {
+        menuScreen.style.display = 'flex';
+        shapesStage.style.display = 'none';
+        timerBarContainer.style.display = 'none';
+        btnHome.style.display = 'none';
+        scoreBadge.style.display = 'none';
+        return;
+      }
+
+      // In Active Game States (FLASH, QUESTION, REVEAL)
+      menuScreen.style.display = 'none';
+      shapesStage.style.display = 'flex';
+      btnHome.style.display = 'flex';
+      scoreBadge.style.display = 'flex';
+
+      if (currentState === 'FLASH') {
+        timerBarContainer.style.display = 'block';
+        timerBarFill.style.transition = 'none';
+        timerBarFill.style.width = '100%';
+        
+        // Trigger 1.0s timer bar animation
+        setTimeout(() => {
+          timerBarFill.style.transition = 'width 1.0s linear';
+          timerBarFill.style.width = '0%';
+        }, 20);
+
+        // Render shapes on stage
+        renderShapesStage(true);
+      } 
+      else if (currentState === 'QUESTION') {
+        timerBarContainer.style.display = 'none';
+        // Hide shapes completely & display Question Text
+        shapesStage.innerHTML = `
+          <div class="question-overlay">
+            <div class="question-card">
+              <div class="question-text">어떤 수가 보이나요?</div>
+            </div>
+            <div class="click-prompt">
+              <span>화면을 클릭하거나 스페이스바를 눌러 확인</span>
+            </div>
+          </div>
+        `;
+      } 
+      else if (currentState === 'REVEAL') {
+        timerBarContainer.style.display = 'none';
+        // Render shapes again + Big Answer Card
+        renderShapesStage(false);
+      }
+    }
+
+    function renderShapesStage(isFlash) {
+      const shapesStage = document.getElementById('shapesStage');
+      if (!currentProblem) return;
+
+      const k = currentProblem.groups.length;
+      const positions = getGroupAnchorPositions(k);
+
+      let groupsHtml = '';
+      currentProblem.groups.forEach((group, idx) => {
+        const pos = positions[idx];
+        const itemsInside = renderGroupItemsHtml(group.shape, group.color, group.size);
+        const groupClass = isFlash ? 'shape-group' : 'shape-group group-revealed';
+
+        groupsHtml += `
+          <div class="${groupClass}" style="left: ${pos.x}%; top: ${pos.y}%;">
+            ${itemsInside}
+          </div>
+        `;
+      });
+
+      let bottomPanelHtml = '';
+      if (!isFlash) {
+        bottomPanelHtml = `
+          <div class="reveal-bottom-panel">
+            <div class="reveal-total-number">${currentProblem.N}</div>
+          </div>
+        `;
+      }
+
+      shapesStage.innerHTML = groupsHtml + bottomPanelHtml;
+    }
+
+    // State Transitions
+    function startDifficulty(mode) {
+      currentMode = mode;
+      problemCount = 0;
+      nextProblem();
+    }
+
+    function nextProblem() {
+      if (flashTimer) clearTimeout(flashTimer);
+      
+      problemCount++;
+      currentProblem = generateProblem(currentMode);
+      currentState = 'FLASH';
+      updateUI();
+      playFlashSound();
+
+      // EXACTLY 1.0 Second (1000ms) Flash Phase
+      flashTimer = setTimeout(() => {
+        currentState = 'QUESTION';
+        updateUI();
+      }, 1000);
+    }
+
+    function handleStageInteraction() {
+      if (currentState === 'QUESTION') {
+        currentState = 'REVEAL';
+        updateUI();
+        playRevealSound();
+      } else if (currentState === 'REVEAL') {
+        nextProblem();
+      }
+    }
+
+    function goHome() {
+      if (flashTimer) clearTimeout(flashTimer);
+      currentState = 'MENU';
+      currentProblem = null;
+      updateUI();
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Difficulty Button Listeners
+      document.getElementById('btnDiffEasy').addEventListener('click', () => startDifficulty('1-5'));
+      document.getElementById('btnDiffMedium').addEventListener('click', () => startDifficulty('1-10'));
+      document.getElementById('btnDiffHard').addEventListener('click', () => startDifficulty('1-15'));
+
+      // Home Button
+      document.getElementById('btnHome').addEventListener('click', goHome);
+      document.getElementById('brandTitle').addEventListener('click', goHome);
+
+      // Sound Toggle Button
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundText').textContent = soundEnabled ? '소리 켬' : '소리 끔';
+      });
+
+      // Canvas / Screen Click Listener
+      document.getElementById('sketchbookPaper').addEventListener('click', (e) => {
+        // Prevent clicks on Home button or sound toggle from triggering state change
+        if (e.target.closest('#btnHome') || e.target.closest('.diff-card')) return;
+        
+        if (currentState === 'QUESTION' || currentState === 'REVEAL') {
+          handleStageInteraction();
+        }
+      });
+
+      // Spacebar Listener
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          if (currentState === 'QUESTION' || currentState === 'REVEAL') {
+            handleStageInteraction();
+          }
+        }
+      });
+
+    });
+  </script>
+</body>
+</html>
+

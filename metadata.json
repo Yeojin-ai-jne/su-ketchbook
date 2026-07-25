@@ -1,0 +1,6 @@
+{
+  "name": "수케치북",
+  "description": "초등학교 1학년 수학 직관적 수 감각(구조화된 묶음 세기) 학습 도구",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
